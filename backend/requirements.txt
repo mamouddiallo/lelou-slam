@@ -1,0 +1,23 @@
+# ── Framework ─────────────────────────────────────
+Django==5.2.20                     # version LTS, maintenue jusqu'en avril 2028
+
+# ── API REST ──────────────────────────────────────
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1   # authentification JWT pour l'espace admin
+django-filter==26.2                    # filtres dans l'API (?categorie=…, ?date=…)
+django-cors-headers==4.9.0             # autorise le front React (localhost:5173)
+
+# ── Documentation Swagger ─────────────────────────
+drf-spectacular==0.30.0                # génère /api/docs/
+
+# ── Base de données ───────────────────────────────
+psycopg[binary]==3.3.10                # connecteur PostgreSQL
+
+# ── Images ────────────────────────────────────────
+Pillow==13.0.0                         # upload et compression des photos en WebP
+
+# ── Configuration ─────────────────────────────────
+django-environ==0.14.0                 # lit les variables du fichier .env
+
+# ── Admin Django (secours) ────────────────────────
+django-unfold==0.110.1                 # dernière version compatible Python 3.12 
