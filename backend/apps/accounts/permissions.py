@@ -24,3 +24,12 @@ class EstEquipeOuLectureSeule(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         return est_membre_equipe(request.user)
+
+
+class EstEquipe(BasePermission):
+    """Réservé à l'équipe, même en lecture (listes d'inscrits, exports…)."""
+
+    message = "Réservé aux membres de l'équipe Lelou Slam."
+
+    def has_permission(self, request, view):
+        return est_membre_equipe(request.user)
