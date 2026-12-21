@@ -24,6 +24,7 @@ urlpatterns = [
 
     # Modules de l'API
     path("api/", include("apps.annonces.urls")),
+    path("api/", include("apps.evenements.urls")),
 ]
 
 # Sert les photos uploadées en développement
