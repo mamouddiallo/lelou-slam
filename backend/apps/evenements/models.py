@@ -8,8 +8,22 @@ from django.utils.text import slugify
 
 
 def normaliser_telephone(valeur):
-    """Retire espaces, points, tirets et parenthèses : '+224 620 00 00 00' -> '+224620000000'."""
-    return re.sub(r"[\s.\-()]", "", valeur or "")
+    """
+    Met tous les numéros au même format international, pour éviter les doublons
+    et avoir des liens WhatsApp qui fonctionnent :
+      '620 00 00 00'       -> '+224620000000'  (numéro guinéen local : +224 ajouté)
+      '00224 620 00 00 00' -> '+224620000000'
+      '224620000000'       -> '+224620000000'
+      '+33 6 12 34 56 78'  -> '+33612345678'   (numéro étranger : gardé tel quel)
+    """
+    numero = re.sub(r"[\s.\-()]", "", valeur or "")
+    if numero.startswith("00"):
+        numero = "+" + numero[2:]
+    if re.fullmatch(r"\d{9}", numero):
+        numero = "+224" + numero
+    elif re.fullmatch(r"224\d{9}", numero):
+        numero = "+" + numero
+    return numero
 
 
 def valider_telephone(valeur):

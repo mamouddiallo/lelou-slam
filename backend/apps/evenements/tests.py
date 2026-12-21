@@ -101,6 +101,12 @@ class EvenementAPITests(APITestCase):
         self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(InscriptionEvenement.objects.count(), 0)
 
+    def test_numero_local_et_international_identiques(self):
+        self.inscrire("620 00 00 01")
+        reponse = self.inscrire("+224 620 00 00 01")
+        self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(InscriptionEvenement.objects.get().telephone, "+224620000001")
+
     def test_telephone_invalide(self):
         reponse = self.inscrire("abc")
         self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)
@@ -113,7 +119,7 @@ class EvenementAPITests(APITestCase):
         self.client.force_authenticate(self.equipe)
         reponse = self.client.get(url)
         self.assertEqual(reponse.status_code, status.HTTP_200_OK)
-        self.assertEqual(reponse.data["results"][0]["lien_whatsapp"], "https://wa.me/620000001")
+        self.assertEqual(reponse.data["results"][0]["lien_whatsapp"], "https://wa.me/224620000001")
 
     def test_export_csv(self):
         self.inscrire("620000001")
@@ -121,7 +127,7 @@ class EvenementAPITests(APITestCase):
         reponse = self.client.get(reverse("evenement-export-inscrits", args=[self.a_venir.slug]))
         self.assertEqual(reponse.status_code, status.HTTP_200_OK)
         contenu = reponse.content.decode("utf-8-sig")
-        self.assertIn("Aïssatou Diallo;620000001", contenu)
+        self.assertIn("Aïssatou Diallo;+224620000001", contenu)
 
     def test_changer_statut_inscription(self):
         self.inscrire("620000001")
