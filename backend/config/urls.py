@@ -27,6 +27,8 @@ urlpatterns = [
     path("api/", include("apps.evenements.urls")),
     path("api/", include("apps.inscriptions.urls")),
     path("api/", include("apps.articles.urls")),
+    path("api/", include("apps.talents.urls")),
+    path("api/", include("apps.analytics.urls")),
 ]
 
 # Sert les photos uploadées en développement

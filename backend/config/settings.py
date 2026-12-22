@@ -188,6 +188,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/hour",
         "inscriptions": "10/hour",
+        "suivi": "600/hour",  # pages vues envoyées par le front
     },
 }
 
