@@ -33,3 +33,12 @@ class EstEquipe(BasePermission):
 
     def has_permission(self, request, view):
         return est_membre_equipe(request.user)
+
+
+def est_administrateur(user):
+    """True pour les administrateurs Lelou Slam (rôle admin ou superutilisateur)."""
+    return bool(
+        user
+        and user.is_authenticated
+        and (user.is_superuser or user.role == User.Role.ADMIN)
+    )
