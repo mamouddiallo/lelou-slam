@@ -216,6 +216,16 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,  # nécessaire pour l'upload d'images dans Swagger
     "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+    # Noms clairs pour les listes de choix (utiles pour le client TypeScript du front)
+    "ENUM_NAME_OVERRIDES": {
+        "TypeEvenementEnum": "apps.evenements.models.Evenement.Type",
+        "TypeAdhesionEnum": "apps.inscriptions.models.Adhesion.Type",
+        "StatutInscriptionEnum": "apps.evenements.models.InscriptionEvenement.Statut",
+        "StatutAdhesionEnum": "apps.inscriptions.models.Adhesion.Statut",
+        "StatutArticleEnum": "apps.articles.models.Article.Statut",
+        "RoleUtilisateurEnum": "apps.accounts.models.User.Role",
+        "RoleInscriptionEnum": "apps.evenements.models.InscriptionEvenement.Role",
+    },
 }
 
 
