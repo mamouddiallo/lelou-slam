@@ -1,6 +1,8 @@
-FROM node:20-alpine
+# Front React en mode développement (rechargement à chaud)
+FROM node:22-alpine
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm install --no-audit --no-fund
 COPY . .
+EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
