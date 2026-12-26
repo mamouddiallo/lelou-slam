@@ -1,0 +1,103 @@
+/* ──────────────────────────────────────────────────────────────
+   Design system Lelou Slam
+   Trois couleurs, chacune avec un rôle précis :
+   - encre / crème : la base neutre dominante (fond, texte)
+   - colline       : la couleur secondaire (le vert du Fouta Djallon)
+   - projecteur    : l'accent vibrant, réservé aux actions et aux mots forts
+   Pour changer l'identité du site, il suffit de modifier ce bloc.
+   ────────────────────────────────────────────────────────────── */
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+@theme {
+  --color-encre: #14231b;
+  --color-encre-doux: #3b4a42;
+  --color-creme: #f6f1e7;
+  --color-creme-fonce: #ebe3d3;
+  --color-colline: #2e5a43;
+  --color-colline-clair: #dce8df;
+  --color-projecteur: #ffc629;
+  --color-projecteur-fonce: #e0a800;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-titre: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+
+  --ease-doux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-creme font-sans text-encre antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-titre tracking-tight text-balance;
+  }
+  ::selection {
+    @apply bg-projecteur text-encre;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-colline;
+  }
+}
+
+/* Soulignement animé des liens : seule la transformation (scaleX) bouge → 60 FPS */
+@utility lien-anime {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s var(--ease-doux);
+  }
+  &:hover::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Ondes sonores autour du micro : uniquement scale + opacity */
+@keyframes onde {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@utility onde {
+  animation: onde 2.6s var(--ease-doux) infinite;
+}
+@utility onde-2 {
+  animation-delay: 1.3s;
+}
+
+/* Les visiteurs qui ont demandé moins d'animations sur leur téléphone n'en ont pas */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
