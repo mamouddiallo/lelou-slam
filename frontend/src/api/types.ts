@@ -60,3 +60,52 @@ export interface ArticleResume {
   est_mis_en_avant: boolean;
   temps_lecture: number;
 }
+
+export interface PhotoEvenement {
+  id: number;
+  image: string;
+  legende: string;
+  ordre: number;
+}
+
+export interface EvenementDetail extends Omit<EvenementResume, "nombre_photos"> {
+  description: string;
+  inscriptions_ouvertes: boolean;
+  places_max: number | null;
+  date_limite_inscription: string | null;
+  nombre_inscrits: number;
+  compte_rendu: string;
+  nombre_participants: number | null;
+  lien_video: string;
+  photos: PhotoEvenement[];
+}
+
+export type RoleInscription = "spectateur" | "slameur";
+
+export interface DonneesInscription {
+  nom: string;
+  telephone: string;
+  age?: number | null;
+  sous_prefecture?: string;
+  role: RoleInscription;
+  message?: string;
+  site_web?: string; // piège à robots, toujours vide
+}
+
+export interface ReponseInscription extends DonneesInscription {
+  id: number;
+  statut: "confirmee" | "attente" | "annulee";
+}
+
+export type TypeAdhesion = "benevole" | "slameur" | "atelier" | "information";
+
+export interface DonneesAdhesion {
+  type: TypeAdhesion;
+  nom: string;
+  telephone: string;
+  age?: number | null;
+  sous_prefecture?: string;
+  message?: string;
+  accepte_contact: boolean;
+  site_web?: string; // piège à robots, toujours vide
+}

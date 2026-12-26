@@ -5,9 +5,9 @@ import { Logo } from "../ui/Logo";
 import { liensNavigation } from "./navigation";
 
 const liensParticiper = [
-  { vers: "/rejoindre", libelle: "Devenir bénévole" },
-  { vers: "/rejoindre", libelle: "Monter sur scène" },
-  { vers: "/rejoindre", libelle: "Ateliers d'écriture" },
+  { vers: "/rejoindre?choix=benevole", libelle: "Devenir bénévole" },
+  { vers: "/rejoindre?choix=slameur", libelle: "Monter sur scène" },
+  { vers: "/rejoindre?choix=atelier", libelle: "Ateliers d'écriture" },
   { vers: "/evenements", libelle: "Prochains événements" },
 ];
 
