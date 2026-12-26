@@ -138,7 +138,7 @@ class StatistiquesViewSet(viewsets.ViewSet):
                 .values("periode")
                 .annotate(pages_vues=Count("id"), visiteurs=Count("visiteur", distinct=True))
             )
-            par_periode = {l["periode"]: l for l in lignes}
+            par_periode = {ligne["periode"]: ligne for ligne in lignes}
             mois, courant = [], debut
             while courant <= aujourd_hui:
                 mois.append(courant)
@@ -152,7 +152,7 @@ class StatistiquesViewSet(viewsets.ViewSet):
                 .values("date")
                 .annotate(pages_vues=Count("id"), visiteurs=Count("visiteur", distinct=True))
             )
-            par_periode = {l["date"]: l for l in lignes}
+            par_periode = {ligne["date"]: ligne for ligne in lignes}
             periodes = [debut + timedelta(days=n) for n in range(jours)]
 
         # Les jours (ou mois) sans visite apparaissent à 0 : la courbe reste continue.
@@ -176,8 +176,13 @@ class StatistiquesViewSet(viewsets.ViewSet):
         )
         libelles = libelles or {}
         donnees = [
-            {"cle": l[champ], "libelle": libelles.get(l[champ], l[champ]), "visiteurs": l["visiteurs"], "pages_vues": l["pages_vues"]}
-            for l in lignes
+            {
+                "cle": ligne[champ],
+                "libelle": libelles.get(ligne[champ], ligne[champ]),
+                "visiteurs": ligne["visiteurs"],
+                "pages_vues": ligne["pages_vues"],
+            }
+            for ligne in lignes
         ]
         return Response(LigneClassementSerializer(donnees, many=True).data)
 

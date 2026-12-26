@@ -1,5 +1,6 @@
 import csv
 
+from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -106,17 +107,28 @@ class EvenementViewSet(viewsets.ModelViewSet):
         parser_classes=[JSONParser, FormParser],
     )
     def inscription(self, request, slug=None):
-        evenement = get_object_or_404(Evenement.objects.publies(), slug=slug)
-        if not evenement.inscription_possible:
-            return Response(
-                {"detail": "Les inscriptions sont fermées pour cet événement."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        serializer = InscriptionPubliqueSerializer(data=request.data, context={"evenement": evenement})
-        serializer.is_valid(raise_exception=True)
-        complet = evenement.places_max is not None and evenement.places_restantes == 0
-        statut = InscriptionEvenement.Statut.ATTENTE if complet else InscriptionEvenement.Statut.CONFIRMEE
-        serializer.save(evenement=evenement, statut=statut)
+        with transaction.atomic():
+            # Verrou sur l'événement : si plusieurs personnes s'inscrivent à la même seconde,
+            # elles passent une par une. Sans lui, deux personnes pourraient obtenir la dernière place.
+            evenement = get_object_or_404(Evenement.objects.publies().select_for_update(), slug=slug)
+            if not evenement.inscription_possible:
+                return Response(
+                    {"detail": "Les inscriptions sont fermées pour cet événement."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            serializer = InscriptionPubliqueSerializer(data=request.data, context={"evenement": evenement})
+            serializer.is_valid(raise_exception=True)
+            complet = evenement.places_max is not None and evenement.places_restantes == 0
+            statut = InscriptionEvenement.Statut.ATTENTE if complet else InscriptionEvenement.Statut.CONFIRMEE
+            try:
+                with transaction.atomic():
+                    serializer.save(evenement=evenement, statut=statut)
+            except IntegrityError:
+                # Filet de sécurité : la base refuse un doublon que la vérification n'a pas vu.
+                return Response(
+                    {"telephone": ["Ce numéro est déjà inscrit à cet événement."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     # ── Liste et export des inscrits (équipe) ─────────────
