@@ -9,6 +9,12 @@ const Accueil = lazy(() => import("./pages/accueil/Accueil"));
 const Evenements = lazy(() => import("./pages/evenements/Evenements"));
 const EvenementDetail = lazy(() => import("./pages/evenements/EvenementDetail"));
 const Rejoindre = lazy(() => import("./pages/rejoindre/Rejoindre"));
+const Talents = lazy(() => import("./pages/talents/Talents"));
+const TalentDetail = lazy(() => import("./pages/talents/TalentDetail"));
+const Articles = lazy(() => import("./pages/articles/Articles"));
+const ArticleDetail = lazy(() => import("./pages/articles/ArticleDetail"));
+const Annonces = lazy(() => import("./pages/annonces/Annonces"));
+const QuiSommesNous = lazy(() => import("./pages/presentation/QuiSommesNous"));
 
 /** Chaque page est téléchargée seulement quand on la visite (moins de données sur la 3G). */
 const page = (Composant: ComponentType) => (
@@ -16,8 +22,6 @@ const page = (Composant: ComponentType) => (
     <Composant />
   </Suspense>
 );
-
-const pageProvisoire = (titre: string, texte: string) => <EnConstruction titre={titre} texte={texte} />;
 
 const routeur = createBrowserRouter([
   {
@@ -27,10 +31,12 @@ const routeur = createBrowserRouter([
       { path: "evenements", element: page(Evenements) },
       { path: "evenements/:slug", element: page(EvenementDetail) },
       { path: "rejoindre", element: page(Rejoindre) },
-      { path: "talents/*", element: pageProvisoire("Talents", "Les fiches de nos slameurs arrivent très bientôt.") },
-      { path: "articles/*", element: pageProvisoire("Articles", "Le blog de Lelou Slam arrive très bientôt.") },
-      { path: "annonces", element: pageProvisoire("Annonces", "Toutes les annonces de la structure arrivent très bientôt.") },
-      { path: "qui-sommes-nous", element: pageProvisoire("Qui sommes-nous", "L'histoire, les valeurs et l'équipe de Lelou Slam arrivent très bientôt.") },
+      { path: "talents", element: page(Talents) },
+      { path: "talents/:slug", element: page(TalentDetail) },
+      { path: "articles", element: page(Articles) },
+      { path: "articles/:slug", element: page(ArticleDetail) },
+      { path: "annonces", element: page(Annonces) },
+      { path: "qui-sommes-nous", element: page(QuiSommesNous) },
       { path: "*", element: <EnConstruction titre="Page introuvable" texte="Cette page n'existe pas ou a été déplacée." introuvable /> },
     ],
   },

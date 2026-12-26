@@ -109,3 +109,50 @@ export interface DonneesAdhesion {
   accepte_contact: boolean;
   site_web?: string; // piège à robots, toujours vide
 }
+
+export type TypeExtrait = "audio" | "video" | "texte";
+
+export interface Extrait {
+  id: number;
+  titre: string;
+  type: TypeExtrait;
+  type_libelle: string;
+  fichier_audio: string | null;
+  lien_video: string;
+  video_embed: string | null;
+  texte: string;
+  ordre: number;
+}
+
+export interface TalentDetail {
+  id: number;
+  nom_scene: string;
+  slug: string;
+  photo: string | null;
+  sous_prefecture: string;
+  citation: string;
+  bio: string;
+  lien_facebook: string;
+  lien_instagram: string;
+  lien_youtube: string;
+  lien_tiktok: string;
+  est_mis_en_avant: boolean;
+  extraits: Extrait[];
+}
+
+export interface Categorie {
+  id: number;
+  nom: string;
+  slug: string;
+  description: string;
+  ordre: number;
+  nombre_articles: number;
+}
+
+export interface ArticleDetail extends ArticleResume {
+  contenu: string;
+}
+
+export interface AnnonceListe extends Annonce {
+  auteur_nom: string | null;
+}
