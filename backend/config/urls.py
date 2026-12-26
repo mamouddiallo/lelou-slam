@@ -9,6 +9,8 @@ from drf_spectacular.views import (
 )
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.accounts.views import MoiView
+
 urlpatterns = [
     # Admin Django de secours
     path("django-admin/", admin.site.urls),
@@ -16,6 +18,7 @@ urlpatterns = [
     # Authentification JWT (espace admin React)
     path("api/auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/auth/moi/", MoiView.as_view(), name="moi"),
 
     # Documentation de l'API
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

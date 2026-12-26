@@ -26,9 +26,22 @@ def normaliser_telephone(valeur):
     return numero
 
 
+MESSAGE_INDICATIF = "Ajoute l'indicatif du pays. Exemple : +225 07 58 50 48 22."
+
+
 def valider_telephone(valeur):
-    if not re.fullmatch(r"\+?\d{8,15}", normaliser_telephone(valeur)):
-        raise ValidationError("Numéro de téléphone invalide (8 à 15 chiffres, + autorisé au début).")
+    """
+    Après normalisation, le numéro doit être international (+ et 8 à 15 chiffres),
+    sinon le lien WhatsApp ne fonctionnerait pas.
+    Les numéros guinéens locaux (9 chiffres) reçoivent +224 automatiquement ;
+    un numéro étranger écrit sans indicatif (ex. 07 58 50 48 22) est refusé avec un message clair.
+    """
+    numero = normaliser_telephone(valeur)
+    if re.fullmatch(r"\+\d{8,15}", numero):
+        return
+    if re.fullmatch(r"\d{8,15}", numero):
+        raise ValidationError(MESSAGE_INDICATIF)
+    raise ValidationError("Numéro de téléphone invalide. Exemple : 620 00 00 00 ou +224 620 00 00 00.")
 
 
 class EvenementQuerySet(models.QuerySet):
