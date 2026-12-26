@@ -43,7 +43,7 @@ export function Hero() {
           </m.p>
 
           <m.div {...apparaitre(1.05)} className="mt-10 flex flex-wrap items-center gap-3">
-            <BoutonMagnetique vers="/rejoindre">
+            <BoutonMagnetique vers="/rejoindre?choix=slameur">
               Monter sur scène <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </BoutonMagnetique>
             <BoutonMagnetique vers="/evenements" variante="fantome">
