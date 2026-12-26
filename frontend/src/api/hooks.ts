@@ -3,13 +3,17 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { api, ErreurApi } from "./client";
 import type {
   Annonce,
+  AnnonceListe,
+  ArticleDetail,
   ArticleResume,
+  Categorie,
   DonneesAdhesion,
   DonneesInscription,
   EvenementDetail,
   EvenementResume,
   Page,
   ReponseInscription,
+  TalentDetail,
   TalentResume,
   TypeEvenement,
 } from "./types";
@@ -101,5 +105,66 @@ export function useInscriptionEvenement(slug: string) {
 export function useAdhesion() {
   return useMutation({
     mutationFn: async (donnees: DonneesAdhesion) => (await api.post("/adhesions/", donnees)).donnees,
+  });
+}
+
+// ── Talents ────────────────────────────────────────────────
+
+export function useListeTalents(recherche: string) {
+  return useInfiniteQuery({
+    queryKey: ["talents", "liste", recherche],
+    queryFn: async ({ pageParam }) =>
+      (await api.get<Page<TalentResume>>("/talents/", { search: recherche || undefined, page: pageParam })).donnees,
+    initialPageParam: 1,
+    getNextPageParam: (derniere, pages) => (derniere.next ? pages.length + 1 : undefined),
+  });
+}
+
+export function useTalent(slug: string | undefined) {
+  return useQuery({
+    queryKey: ["talent", slug],
+    queryFn: async () => (await api.get<TalentDetail>(`/talents/${slug}/`)).donnees,
+    enabled: Boolean(slug),
+    retry: (essais, erreur) => !(erreur instanceof ErreurApi && erreur.statut === 404) && essais < 1,
+  });
+}
+
+// ── Articles ───────────────────────────────────────────────
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => (await api.get<Categorie[]>("/categories/")).donnees,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useListeArticles(categorie: string | undefined, recherche: string) {
+  return useInfiniteQuery({
+    queryKey: ["articles", "liste", categorie ?? "toutes", recherche],
+    queryFn: async ({ pageParam }) =>
+      (await api.get<Page<ArticleResume>>("/articles/", { categorie, search: recherche || undefined, page: pageParam })).donnees,
+    initialPageParam: 1,
+    getNextPageParam: (derniere, pages) => (derniere.next ? pages.length + 1 : undefined),
+  });
+}
+
+export function useArticle(slug: string | undefined) {
+  return useQuery({
+    queryKey: ["article", slug],
+    queryFn: async () => (await api.get<ArticleDetail>(`/articles/${slug}/`)).donnees,
+    enabled: Boolean(slug),
+    retry: (essais, erreur) => !(erreur instanceof ErreurApi && erreur.statut === 404) && essais < 1,
+  });
+}
+
+// ── Annonces ───────────────────────────────────────────────
+
+export function useListeAnnonces() {
+  return useInfiniteQuery({
+    queryKey: ["annonces", "liste"],
+    queryFn: async ({ pageParam }) => (await api.get<Page<AnnonceListe>>("/annonces/", { page: pageParam })).donnees,
+    initialPageParam: 1,
+    getNextPageParam: (derniere, pages) => (derniere.next ? pages.length + 1 : undefined),
   });
 }
