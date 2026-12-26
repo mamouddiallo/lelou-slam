@@ -1,11 +1,13 @@
 import csv
 
+from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_view, inline_serializer
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -58,6 +60,16 @@ class AdhesionViewSet(
         if self.action == "create":
             return AdhesionPubliqueSerializer
         return AdhesionEquipeSerializer
+
+    def perform_create(self, serializer):
+        try:
+            with transaction.atomic():
+                serializer.save()
+        except IntegrityError as erreur:
+            # Double clic : deux envois identiques à la même seconde. La base garde le premier.
+            raise ValidationError(
+                {"telephone": ["Vous êtes déjà inscrit pour ce choix. Nous vous recontacterons bientôt."]}
+            ) from erreur
 
     @extend_schema(
         summary="Exporter les adhésions en CSV pour Excel (équipe)",

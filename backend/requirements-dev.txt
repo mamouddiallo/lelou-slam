@@ -1,0 +1,9 @@
+# Outils de test et d'audit (développement uniquement, jamais en production)
+# Installation : pip install -r requirements-dev.txt
+-r requirements.txt
+
+coverage==7.18.0        # mesure la part du code couverte par les tests
+bandit==1.9.4           # cherche les failles de sécurité dans le code
+pip-audit==2.10.1       # cherche les failles connues dans les dépendances
+ruff==0.17.8            # repère les erreurs et le code suspect
+schemathesis==4.36.5    # fuzzing : bombarde l'API de requêtes générées depuis Swagger
