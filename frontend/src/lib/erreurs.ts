@@ -37,10 +37,14 @@ export function lireErreurs(erreur: unknown): ErreursFormulaire {
 
 /** Vérifications faites dans le navigateur, avant l'envoi (mêmes règles que le serveur). */
 export function verifierTelephone(valeur: string) {
-  const numero = valeur.replace(/[\s.\-()]/g, "");
+  let numero = valeur.replace(/[\s.\-()]/g, "");
   if (!numero) return "Indique ton numéro de téléphone.";
-  if (!/^\+?\d{8,15}$/.test(numero)) return "Numéro invalide. Exemple : 620 00 00 00 ou +224 620 00 00 00.";
-  return undefined;
+  if (numero.startsWith("00")) numero = `+${numero.slice(2)}`;
+  if (/^\d{9}$/.test(numero) || /^224\d{9}$/.test(numero)) return undefined; // numéro guinéen : +224 ajouté par le serveur
+  if (/^\+\d{8,15}$/.test(numero)) return undefined;
+  // Sans indicatif, impossible de savoir le pays : le lien WhatsApp ne marcherait pas
+  if (/^\d{8,15}$/.test(numero)) return "Ajoute l'indicatif du pays. Exemple : +225 07 58 50 48 22.";
+  return "Numéro invalide. Exemple : 620 00 00 00 ou +224 620 00 00 00.";
 }
 
 export function verifierAge(valeur: string) {

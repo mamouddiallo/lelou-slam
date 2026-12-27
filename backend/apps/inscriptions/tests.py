@@ -100,3 +100,27 @@ class AdhesionAPITests(APITestCase):
         self.assertEqual(reponse.data["a_traiter"], 2)
         self.assertEqual(reponse.data["par_type"]["slameur"], 1)
         self.assertEqual(reponse.data["par_type"]["atelier"], 0)
+
+
+class IndicatifAdhesionTests(APITestCase):
+    def test_numero_ivoirien_sans_indicatif_refuse_avec_message(self):
+        reponse = self.client.post(
+            "/api/adhesions/",
+            {"type": "benevole", "nom": "Test Indicatif", "telephone": "0758504822", "accepte_contact": True},
+            format="json",
+        )
+        self.assertEqual(reponse.status_code, 400)
+        self.assertIn("indicatif", str(reponse.data["telephone"]))
+
+    def test_numero_ivoirien_avec_00_accepte(self):
+        reponse = self.client.post(
+            "/api/adhesions/",
+            {"type": "benevole", "nom": "Test Indicatif", "telephone": "00225 0758504822", "accepte_contact": True},
+            format="json",
+        )
+        self.assertEqual(reponse.status_code, 201, reponse.data)
+        from .models import Adhesion
+
+        adhesion = Adhesion.objects.get(nom="Test Indicatif")
+        self.assertEqual(adhesion.telephone, "+2250758504822")
+        self.assertEqual(adhesion.lien_whatsapp, "https://wa.me/2250758504822")
