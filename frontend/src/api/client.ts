@@ -26,6 +26,7 @@ export interface FournisseurJeton {
 
 interface Options {
   corps?: unknown;
+  formulaire?: FormData; // envoi de fichiers (images, audio) : multipart/form-data
   parametres?: Parametres;
   brut?: boolean; // renvoie la Response telle quelle (téléchargement de fichiers)
 }
@@ -43,13 +44,15 @@ export function creerClient(jeton?: FournisseurJeton) {
     if (acces) entetes.Authorization = `Bearer ${acces}`;
 
     const controleur = new AbortController();
-    const minuteur = setTimeout(() => controleur.abort(), 15000); // 3G : on attend, mais pas indéfiniment
+    // 3G, ou serveur gratuit qui se réveille (jusqu'à 1 min) : on attend, mais pas indéfiniment.
+    // Plus longtemps pour envoyer des photos ou un son.
+    const minuteur = setTimeout(() => controleur.abort(), options.formulaire ? 120000 : 60000);
     let reponse: Response;
     try {
       reponse = await fetch(url, {
         method: methode,
         headers: entetes,
-        body: options.corps !== undefined ? JSON.stringify(options.corps) : undefined,
+        body: options.formulaire ?? (options.corps !== undefined ? JSON.stringify(options.corps) : undefined),
         signal: controleur.signal,
       });
     } finally {
@@ -75,6 +78,8 @@ export function creerClient(jeton?: FournisseurJeton) {
     post: <T>(chemin: string, corps?: unknown) => requete<T>("POST", chemin, { corps: corps ?? {} }),
     patch: <T>(chemin: string, corps: unknown) => requete<T>("PATCH", chemin, { corps }),
     telecharger: (chemin: string, parametres?: Parametres) => requete<null>("GET", chemin, { parametres, brut: true }),
+    envoyer: <T>(methode: "POST" | "PATCH", chemin: string, formulaire: FormData) => requete<T>(methode, chemin, { formulaire }),
+    supprimer: (chemin: string) => requete<null>("DELETE", chemin),
   };
 }
 

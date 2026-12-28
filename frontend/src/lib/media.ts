@@ -1,12 +1,14 @@
 /**
- * L'API renvoie des adresses complètes (ex. http://backend:8000/media/talents/photo.jpg).
- * « backend » n'existe que dans Docker : on garde seulement /media/…, que Vite renvoie vers Django.
+ * Adresse d'une photo ou d'un son renvoyée par l'API.
+ * - En local, Django renvoie http://localhost:8000/media/… (ou http://backend:8000/media/… dans Docker) :
+ *   on garde seulement /media/…, que Vite renvoie vers Django.
+ * - En ligne, les fichiers sont sur Cloudinary (https://res.cloudinary.com/…) : l'adresse est gardée telle quelle.
  */
 export function urlMedia(url: string | null | undefined) {
   if (!url) return null;
   try {
-    const { pathname } = new URL(url, window.location.origin);
-    return pathname;
+    const adresse = new URL(url, window.location.origin);
+    return adresse.pathname.startsWith("/media/") ? adresse.pathname : adresse.href;
   } catch {
     return url;
   }

@@ -1,0 +1,15 @@
+# Fichiers exclus de l'image de production (deploiement/Dockerfile)
+.git
+.env
+.env.*
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+frontend/dist
+backend/media
+backend/staticfiles
+backend/db.sqlite3
+backend/rapport-couverture
+backend/.coverage
+install_*.sh

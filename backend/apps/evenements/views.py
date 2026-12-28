@@ -24,6 +24,7 @@ from apps.accounts.permissions import EstEquipeOuLectureSeule, est_membre_equipe
 from .models import Evenement, InscriptionEvenement, PhotoEvenement
 from .serializers import (
     EvenementDetailSerializer,
+    EvenementListeEquipeSerializer,
     EvenementListeSerializer,
     InscriptionEquipeSerializer,
     InscriptionPubliqueSerializer,
@@ -67,7 +68,9 @@ class EvenementViewSet(viewsets.ModelViewSet):
     throttle_scope = "inscriptions"  # utilisé seulement par l'action « inscription »
 
     def get_serializer_class(self):
-        return EvenementListeSerializer if self.action == "list" else EvenementDetailSerializer
+        if self.action == "list":
+            return EvenementListeEquipeSerializer if est_membre_equipe(self.request.user) else EvenementListeSerializer
+        return EvenementDetailSerializer
 
     def get_queryset(self):
         qs = Evenement.objects.annotate(nombre_photos=Count("photos")).order_by("-date_debut")

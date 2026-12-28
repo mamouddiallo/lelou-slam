@@ -103,7 +103,7 @@ export default function TableauDeBord() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <TuileAction vers="/admin/adhesions?statut=nouvelle" icone={UserPlus} valeur={t.adhesions_a_traiter} libelle="adhésions à traiter" accent />
               {moi?.est_administrateur && (
-                <TuileAction vers="/admin/articles" icone={FileCheck2} valeur={t.articles_a_relire} libelle="articles à relire" accent />
+                <TuileAction vers="/admin/relecture" icone={FileCheck2} valeur={t.articles_a_relire} libelle="articles à relire" accent />
               )}
               <TuileAction vers="/admin/inscrits" icone={CalendarDays} valeur={t.prochains_evenements} libelle="événements à venir" />
               <TuileAction vers="/admin/inscrits" icone={Ticket} valeur={t.inscriptions_7_jours} libelle="inscriptions cette semaine" />

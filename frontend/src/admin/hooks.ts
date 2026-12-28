@@ -167,12 +167,7 @@ export function useDeciderArticle() {
   return useMutation({
     mutationFn: async ({ slug, decision }: { slug: string; decision: "publier" | "depublier" }) =>
       (await apiAdmin.post<ArticleAdmin>(`/articles/${slug}/${decision}/`)).donnees,
-    onSuccess: () => {
-      client.invalidateQueries({ queryKey: ["admin", "articles"] });
-      client.invalidateQueries({ queryKey: ["admin", "article"] });
-      client.invalidateQueries({ queryKey: ["admin", "tableau"] });
-      client.invalidateQueries({ queryKey: ["articles"] }); // listes du site public
-    },
+    onSuccess: () => client.invalidateQueries(), // admin (listes, relecture, badges) et site public
   });
 }
 
@@ -190,4 +185,109 @@ export async function telechargerExport(chemin: string, parametres: Parametres, 
   lien.click();
   lien.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ══ Contenus : annonces, événements, articles, talents ══ */
+
+export type Ressource = "annonces" | "evenements" | "articles" | "talents";
+
+/** Après une modification : l'admin ET le site public se mettent à jour. */
+function rafraichirTout(client: ReturnType<typeof useQueryClient>) {
+  client.invalidateQueries();
+}
+
+export function useListeContenus<T>(ressource: Ressource, parametres: Parametres = {}) {
+  return useInfiniteQuery({
+    queryKey: ["admin", "contenus", ressource, parametres],
+    queryFn: ({ pageParam }) => lire<Page<T>>(`/${ressource}/`, { ...parametres, taille: 30, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (derniere, pages) => (derniere.next ? pages.length + 1 : undefined),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useContenu<T>(ressource: Ressource, slug: string | undefined) {
+  return useQuery({
+    queryKey: ["admin", "contenu", ressource, slug],
+    queryFn: () => lire<T>(`/${ressource}/${slug}/`),
+    enabled: Boolean(slug),
+    staleTime: 0, // toujours la dernière version avant de modifier
+  });
+}
+
+/** Créer (sans slug) ou modifier (avec slug), en multipart pour les images. */
+export function useEnregistrerContenu<T extends { slug: string }>(ressource: Ressource) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ slug, donnees }: { slug?: string; donnees: FormData }) =>
+      (await apiAdmin.envoyer<T>(slug ? "PATCH" : "POST", slug ? `/${ressource}/${slug}/` : `/${ressource}/`, donnees)).donnees,
+    onSuccess: (contenu) => {
+      client.setQueryData(["admin", "contenu", ressource, contenu.slug], contenu);
+      rafraichirTout(client);
+    },
+  });
+}
+
+export function useSupprimerContenu(ressource: Ressource) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (slug: string) => apiAdmin.supprimer(`/${ressource}/${slug}/`),
+    // On rafraîchit tout, sauf la fiche qui vient d'être supprimée (elle n'existe plus)
+    onSuccess: (_, slug) =>
+      client.invalidateQueries({ predicate: (q) => !(q.queryKey[1] === "contenu" && q.queryKey[2] === ressource && q.queryKey[3] === slug) }),
+  });
+}
+
+/** Ajoute plusieurs photos d'un coup au retour d'un événement. */
+export function useAjouterPhotos(slug: string | undefined) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ fichiers, legende }: { fichiers: File[]; legende: string }) => {
+      const donnees = new FormData();
+      fichiers.forEach((f) => donnees.append("images", f));
+      if (legende) donnees.append("legende", legende);
+      return (await apiAdmin.envoyer<unknown[]>("POST", `/evenements/${slug}/photos/`, donnees)).donnees;
+    },
+    onSuccess: () => rafraichirTout(client),
+  });
+}
+
+export function useSupprimerPhoto(slug: string | undefined) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => apiAdmin.supprimer(`/evenements/${slug}/photos/${id}/`),
+    onSuccess: () => rafraichirTout(client),
+  });
+}
+
+export function useAjouterExtrait(slug: string | undefined) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (donnees: FormData) => (await apiAdmin.envoyer<unknown>("POST", `/talents/${slug}/extraits/`, donnees)).donnees,
+    onSuccess: () => rafraichirTout(client),
+  });
+}
+
+export function useSupprimerExtrait(slug: string | undefined) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => apiAdmin.supprimer(`/talents/${slug}/extraits/${id}/`),
+    onSuccess: () => rafraichirTout(client),
+  });
+}
+
+/** Le rédacteur envoie son brouillon à l'administrateur. */
+export function useSoumettreArticle() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (slug: string) => (await apiAdmin.post<{ slug: string; statut: string }>(`/articles/${slug}/soumettre/`)).donnees,
+    onSuccess: () => rafraichirTout(client),
+  });
+}
+
+export function useCategoriesAdmin() {
+  return useQuery({
+    queryKey: ["admin", "categories"],
+    queryFn: () => lire<{ id: number; nom: string }[]>("/categories/"),
+  });
 }

@@ -17,7 +17,7 @@ function CarteArticleAdmin({ article, index }: { article: ArticleAdmin; index: n
   return (
     <m.li initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.04 }}>
       <Link
-        to={`/admin/articles/${article.slug}`}
+        to={`/admin/relecture/${article.slug}`}
         className="group flex items-center gap-4 rounded-3xl bg-white p-3 pr-4 ring-1 ring-encre/8 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-lg"
       >
         <span className="h-20 w-24 shrink-0 overflow-hidden rounded-2xl bg-colline-clair">
@@ -117,7 +117,7 @@ export function RelectureArticle() {
 
   return (
     <>
-      <Link to="/admin/articles" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-encre-doux hover:text-encre">
+      <Link to="/admin/relecture" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-encre-doux hover:text-encre">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Tous les articles
       </Link>
 

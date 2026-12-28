@@ -26,6 +26,15 @@ const ListeEvenementsAdmin = lazy(() => import("./admin/pages/Inscrits").then((m
 const InscritsEvenement = lazy(() => import("./admin/pages/Inscrits").then((m) => ({ default: m.InscritsEvenement })));
 const ListeRelecture = lazy(() => import("./admin/pages/ArticlesRelecture").then((m) => ({ default: m.ListeRelecture })));
 const RelectureArticle = lazy(() => import("./admin/pages/ArticlesRelecture").then((m) => ({ default: m.RelectureArticle })));
+const Contenus = lazy(() => import("./admin/pages/Contenus"));
+const ListeAnnonces = lazy(() => import("./admin/pages/Annonces").then((m) => ({ default: m.ListeAnnonces })));
+const EditionAnnonce = lazy(() => import("./admin/pages/Annonces").then((m) => ({ default: m.EditionAnnonce })));
+const ListeEvenements = lazy(() => import("./admin/pages/Evenements").then((m) => ({ default: m.ListeEvenements })));
+const EditionEvenement = lazy(() => import("./admin/pages/Evenements").then((m) => ({ default: m.EditionEvenement })));
+const ListeArticles = lazy(() => import("./admin/pages/Articles").then((m) => ({ default: m.ListeArticles })));
+const EditionArticle = lazy(() => import("./admin/pages/Articles").then((m) => ({ default: m.EditionArticle })));
+const ListeTalents = lazy(() => import("./admin/pages/Talents").then((m) => ({ default: m.ListeTalents })));
+const EditionTalent = lazy(() => import("./admin/pages/Talents").then((m) => ({ default: m.EditionTalent })));
 
 /** Chaque page est téléchargée seulement quand on la visite (moins de données sur la 3G). */
 const page = (Composant: ComponentType) => (
@@ -63,8 +72,21 @@ const routeur = createBrowserRouter([
           { path: "adhesions", element: page(Adhesions) },
           { path: "inscrits", element: page(ListeEvenementsAdmin) },
           { path: "inscrits/:slug", element: page(InscritsEvenement) },
-          { path: "articles", element: page(ListeRelecture) },
-          { path: "articles/:slug", element: page(RelectureArticle) },
+          { path: "relecture", element: page(ListeRelecture) },
+          { path: "relecture/:slug", element: page(RelectureArticle) },
+          { path: "contenus", element: page(Contenus) },
+          { path: "annonces", element: page(ListeAnnonces) },
+          { path: "annonces/nouvelle", element: page(EditionAnnonce) },
+          { path: "annonces/:slug", element: page(EditionAnnonce) },
+          { path: "evenements", element: page(ListeEvenements) },
+          { path: "evenements/nouveau", element: page(EditionEvenement) },
+          { path: "evenements/:slug", element: page(EditionEvenement) },
+          { path: "articles", element: page(ListeArticles) },
+          { path: "articles/nouveau", element: page(EditionArticle) },
+          { path: "articles/:slug", element: page(EditionArticle) },
+          { path: "talents", element: page(ListeTalents) },
+          { path: "talents/nouveau", element: page(EditionTalent) },
+          { path: "talents/:slug", element: page(EditionTalent) },
         ],
       },
     ],

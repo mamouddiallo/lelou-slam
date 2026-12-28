@@ -13,6 +13,7 @@ from .serializers import (
     ExtraitSerializer,
     TalentDetailSerializer,
     TalentEquipeSerializer,
+    TalentListeEquipeSerializer,
     TalentListeSerializer,
 )
 
@@ -41,7 +42,7 @@ class TalentViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == "list":
-            return TalentListeSerializer
+            return TalentListeEquipeSerializer if est_membre_equipe(self.request.user) else TalentListeSerializer
         if est_membre_equipe(self.request.user):
             return TalentEquipeSerializer
         return TalentDetailSerializer
