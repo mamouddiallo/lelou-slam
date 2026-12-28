@@ -38,6 +38,13 @@ class EvenementListeSerializer(serializers.ModelSerializer):
         ]
 
 
+class EvenementListeEquipeSerializer(EvenementListeSerializer):
+    """Liste pour l'espace admin : on voit aussi si l'événement est publié."""
+
+    class Meta(EvenementListeSerializer.Meta):
+        fields = EvenementListeSerializer.Meta.fields + ["est_publie"]
+
+
 class EvenementDetailSerializer(serializers.ModelSerializer):
     """Version complète : avant (infos, inscription) et après (retour, photos)."""
 

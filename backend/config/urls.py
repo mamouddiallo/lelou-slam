@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -10,8 +10,12 @@ from drf_spectacular.views import (
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.accounts.views import MoiView
+from config.views import application_react, sante
 
 urlpatterns = [
+    # Santé du serveur (Render, service de réveil)
+    path("api/sante/", sante, name="sante"),
+
     # Admin Django de secours
     path("django-admin/", admin.site.urls),
 
@@ -37,3 +41,7 @@ urlpatterns = [
 # Sert les photos uploadées en développement
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Production : toutes les autres adresses affichent le site React (il gère ses pages lui-même)
+if settings.FRONTEND_DIST:
+    urlpatterns += [re_path(r"^(?!api/|django-admin/|static/|media/).*$", application_react, name="react")]

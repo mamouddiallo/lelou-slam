@@ -30,6 +30,12 @@ SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-insecure-change-me")
 DEBUG = env("DEBUG", default=True)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "0.0.0.0"])
 
+# Production (Render) : PRODUCTION=true. Render donne aussi l'adresse publique du service.
+PRODUCTION = env.bool("PRODUCTION", default=False)
+RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 
 # ──────────────────────────────────────────────────────────────
 # Applications
@@ -72,8 +78,10 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # ──────────────────────────────────────────────────────────────
 
 MIDDLEWARE = [
+    "config.middleware.SanteMiddleware",  # /api/sante/ : réponse immédiate (Render, réveil)
     "corsheaders.middleware.CorsMiddleware",  # le plus haut possible
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # fichiers statiques + site React en production
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -106,7 +114,12 @@ TEMPLATES = [
 # PostgreSQL si POSTGRES_DB est défini (Docker), sinon SQLite (dépannage local).
 # ──────────────────────────────────────────────────────────────
 
-if env("POSTGRES_DB", default=None):
+if env("DATABASE_URL", default=None):
+    # Production : une seule adresse fournie par l'hébergeur de la base (Neon)
+    DATABASES = {"default": env.db_url("DATABASE_URL")}
+    DATABASES["default"]["CONN_MAX_AGE"] = 60
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True  # la base Neon s'endort : on vérifie la connexion
+elif env("POSTGRES_DB", default=None):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -162,6 +175,31 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        if PRODUCTION
+        else "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}
+
+# Photos et sons sur Cloudinary dès que CLOUDINARY_URL est fourni (disque de Render effacé à chaque redémarrage)
+CLOUDINARY_URL = env("CLOUDINARY_URL", default="")
+if CLOUDINARY_URL:
+    from config.stockage import configurer
+
+    configurer(CLOUDINARY_URL)
+    STORAGES["default"] = {"BACKEND": "config.stockage.StockageCloudinary"}
+
+# Site React construit (npm run build), servi par Django en production
+FRONTEND_DIST = Path(env("FRONTEND_DIST")) if env("FRONTEND_DIST", default="") else None
+if FRONTEND_DIST and FRONTEND_DIST.exists():
+    WHITENOISE_ROOT = FRONTEND_DIST
+    WHITENOISE_INDEX_FILE = True
+    # Fichiers de Vite (assets/index-AbC123xy.js) : mis en cache un an par les navigateurs
+    WHITENOISE_IMMUTABLE_FILE_TEST = r"^.+[.-][0-9A-Za-z_-]{8,}\.\w+$"
+
 
 # ──────────────────────────────────────────────────────────────
 # Django REST Framework
@@ -184,6 +222,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "apps.accounts.pagination.PaginationStandard",
     "PAGE_SIZE": 12,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Derrière le proxy de Render : la vraie adresse du visiteur est la dernière ajoutée
+    "NUM_PROXIES": 1 if PRODUCTION else None,
     # Anti-spam sur les formulaires publics (inscriptions)
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/hour",
@@ -248,4 +288,30 @@ UNFOLD = {
     "SITE_TITLE": "Lelou Slam",
     "SITE_HEADER": "Lelou Slam · Administration",
     "SITE_SYMBOL": "mic",
+}
+
+
+# ──────────────────────────────────────────────────────────────
+# Production : HTTPS, cookies sécurisés, journaux
+# ──────────────────────────────────────────────────────────────
+
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
+if PRODUCTION:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600  # 1 h pour commencer ; à augmenter avec un vrai domaine
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
 }

@@ -8,3 +8,5 @@ node_modules/
 .coverage
 backend/rapport-couverture/
 .hypothesis/
+backend/staticfiles/
+frontend/dist/

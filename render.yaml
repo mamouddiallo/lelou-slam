@@ -1,0 +1,25 @@
+# Plan de déploiement Render (« Blueprint ») : Render lit ce fichier et crée le service.
+# Base de données : Neon (gratuite, sans date d'expiration). Photos et sons : Cloudinary.
+# Les secrets ne sont JAMAIS écrits ici : Render les demande à la création (sync: false).
+services:
+  - type: web
+    name: lelou-slam
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./deploiement/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/sante/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render génère une clé secrète aléatoire
+      - key: DATABASE_URL
+        sync: false                  # adresse de connexion Neon (postgresql://…)
+      - key: CLOUDINARY_URL
+        sync: false                  # cloudinary://clé:secret@nom-du-compte
+      - key: DJANGO_ADMIN_USERNAME
+        sync: false                  # ton identifiant d'administrateur
+      - key: DJANGO_ADMIN_PASSWORD
+        sync: false                  # 12 caractères minimum

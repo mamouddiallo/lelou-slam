@@ -53,6 +53,13 @@ class TalentListeSerializer(serializers.ModelSerializer):
         ]
 
 
+class TalentListeEquipeSerializer(TalentListeSerializer):
+    """Liste pour l'espace admin : publication et accord du talent."""
+
+    class Meta(TalentListeSerializer.Meta):
+        fields = TalentListeSerializer.Meta.fields + ["est_publie", "accord_publication"]
+
+
 class TalentDetailSerializer(serializers.ModelSerializer):
     """Fiche publique complète, avec les extraits."""
 

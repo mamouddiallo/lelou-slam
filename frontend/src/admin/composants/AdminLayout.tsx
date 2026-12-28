@@ -6,7 +6,7 @@ import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from "react
 import { LogoSymbole } from "../../components/ui/Logo";
 import { FournisseurAuth, useAuth } from "../auth";
 import { useTableauDeBord } from "../hooks";
-import { liensAdmin, type LienAdmin } from "../navigation";
+import { ongletsMobile, sectionsAdmin, type LienAdmin } from "../navigation";
 
 /** Espace admin : protégé par la connexion, sans le suivi des visites du site public. */
 export default function EspaceAdmin() {
@@ -52,8 +52,8 @@ export function MiseEnPageAdmin() {
     );
   }
 
-  const liens = liensAdmin.filter((l) => !l.adminSeulement || moi.est_administrateur);
-  const badge = (l: LienAdmin) => (l.badge && tableau ? tableau[l.badge] : undefined);
+  const visible = (l: LienAdmin) => !l.adminSeulement || moi.est_administrateur;
+  const badge = (l: LienAdmin) => (l.badge && tableau && (l.badge !== "articles_a_relire" || moi.est_administrateur) ? tableau[l.badge] : undefined);
 
   return (
     <div className="min-h-dvh bg-creme lg:pl-72">
@@ -67,26 +67,33 @@ export function MiseEnPageAdmin() {
           </span>
         </NavLink>
 
-        <nav aria-label="Espace admin" className="mt-10 flex flex-col gap-1">
-          {liens.map((l) => (
-            <NavLink
-              key={l.vers}
-              to={l.vers}
-              end={l.vers === "/admin"}
-              className={({ isActive }) =>
-                `group flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm font-medium transition-colors duration-200 ${
-                  isActive ? "bg-creme/12 text-creme" : "text-creme/65 hover:bg-creme/6 hover:text-creme"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <l.icone className={`h-5 w-5 ${isActive ? "text-projecteur" : ""}`} aria-hidden="true" />
-                  {l.libelle}
-                  <Badge valeur={badge(l)} />
-                </>
-              )}
-            </NavLink>
+        <nav aria-label="Espace admin" className="mt-8 flex flex-col gap-6 overflow-y-auto">
+          {sectionsAdmin.map((section) => (
+            <div key={section.titre}>
+              <p className="mb-2 px-4 text-xs font-semibold tracking-wider text-creme/40 uppercase">{section.titre}</p>
+              <div className="flex flex-col gap-1">
+                {section.liens.filter(visible).map((l) => (
+                  <NavLink
+                    key={l.vers}
+                    to={l.vers}
+                    end={l.vers === "/admin"}
+                    className={({ isActive }) =>
+                      `group flex min-h-11 items-center gap-3 rounded-2xl px-4 text-sm font-medium transition-colors duration-200 ${
+                        isActive ? "bg-creme/12 text-creme" : "text-creme/65 hover:bg-creme/6 hover:text-creme"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <l.icone className={`h-5 w-5 ${isActive ? "text-projecteur" : ""}`} aria-hidden="true" />
+                        {l.libelle}
+                        <Badge valeur={badge(l)} />
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 
@@ -134,33 +141,36 @@ export function MiseEnPageAdmin() {
       <nav
         aria-label="Espace admin"
         className="fixed inset-x-0 bottom-0 z-30 grid border-t border-encre/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${liens.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${ongletsMobile.length}, minmax(0, 1fr))` }}
       >
-        {liens.map((l) => (
-          <NavLink
-            key={l.vers}
-            to={l.vers}
-            end={l.vers === "/admin"}
-            className={({ isActive }) =>
-              `relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${isActive ? "text-colline" : "text-encre-doux"}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && <span className="absolute top-0 h-0.5 w-10 rounded-full bg-colline" aria-hidden="true" />}
-                <span className="relative">
-                  <l.icone className="h-5 w-5" aria-hidden="true" />
-                  {badge(l) ? (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-projecteur px-1 text-center text-[10px] leading-4 font-bold text-encre">
-                      {badge(l)! > 9 ? "9+" : badge(l)}
-                    </span>
-                  ) : null}
-                </span>
-                {l.court}
-              </>
-            )}
-          </NavLink>
-        ))}
+        {ongletsMobile.map((l) => {
+          const actif = l.actifSur ? l.actifSur.some((c) => emplacement.pathname.startsWith(c)) : undefined;
+          return (
+            <NavLink
+              key={l.vers}
+              to={l.vers}
+              end={l.vers === "/admin"}
+              className={({ isActive }) =>
+                `relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${(actif ?? isActive) ? "text-colline" : "text-encre-doux"}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {(actif ?? isActive) && <span className="absolute top-0 h-0.5 w-10 rounded-full bg-colline" aria-hidden="true" />}
+                  <span className="relative">
+                    <l.icone className="h-5 w-5" aria-hidden="true" />
+                    {badge(l) ? (
+                      <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-projecteur px-1 text-center text-[10px] leading-4 font-bold text-encre">
+                        {badge(l)! > 9 ? "9+" : badge(l)}
+                      </span>
+                    ) : null}
+                  </span>
+                  {l.court}
+                </>
+              )}
+            </NavLink>
+          );
+        })}
       </nav>
       <ScrollRestoration />
     </div>

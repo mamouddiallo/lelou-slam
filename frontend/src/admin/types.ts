@@ -1,4 +1,4 @@
-import type { Page } from "../api/types";
+import type { Annonce, ArticleDetail, EvenementDetail, EvenementResume, Page, TalentDetail, TalentResume } from "../api/types";
 
 export type { Page };
 
@@ -85,4 +85,43 @@ export interface Inscrit {
   statut: StatutInscrit;
   statut_libelle: string;
   created_at: string;
+}
+
+/* ── Contenus (partie 2) ─────────────────────────────── */
+
+
+export interface AnnonceAdmin extends Annonce {
+  est_publiee: boolean;
+  est_active: boolean;
+  auteur_nom: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EvenementListeAdmin extends EvenementResume {
+  est_publie: boolean;
+}
+
+export interface EvenementAdmin extends EvenementDetail {
+  est_publie: boolean;
+}
+
+export interface TalentListeAdmin extends TalentResume {
+  est_publie: boolean;
+  accord_publication: boolean;
+}
+
+export interface TalentAdmin extends TalentDetail {
+  nom_complet: string;
+  accord_publication: boolean;
+  est_publie: boolean;
+  ordre: number;
+}
+
+export type StatutArticle = "brouillon" | "relecture" | "publie";
+
+export interface ArticleEdition extends ArticleDetail {
+  statut: StatutArticle;
+  statut_libelle: string;
+  updated_at: string;
 }
